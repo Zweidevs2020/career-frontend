@@ -16,6 +16,7 @@ import {
 } from "@ant-design/icons"
 import { deleteApiWithAuth, getApiWithAuth, patchApiWithAuth, postApiWithAuth } from "../../utils/api"
 import { MobileCourseCard, MobileRank, useIsMobile } from "./MobileCourseCard"
+import PointsFilter, { hasPointsRange, matchesPointsRange } from "./PointsFilter"
 import "./Level8Choices.css"
 
 const MAX_CHOICES = 30
@@ -208,6 +209,7 @@ const Level8Choices = () => {
   const [regions, setRegions] = useState([])
   const [counties, setCounties] = useState([])
   const [colleges, setColleges] = useState([])
+  const [pointsRange, setPointsRange] = useState([0, 1000])
   const [showPoints, setShowPoints] = useState(readShowPoints)
   const [recentlyAdded, setRecentlyAdded] = useState(readRecent)
 
@@ -313,6 +315,7 @@ const Level8Choices = () => {
   const filteredCourses = useMemo(() => {
     const query = searchText.trim().toLowerCase()
     return countyScoped.filter((course) => {
+      if (!matchesPointsRange(course.point ?? course.points, pointsRange)) return false
       if (colleges.length && !colleges.includes(course.college)) return false
       if (!query) return true
       return [course.code, course.title, course.college, course.county, course.region].some((value) =>
@@ -321,15 +324,16 @@ const Level8Choices = () => {
           .includes(query),
       )
     })
-  }, [countyScoped, searchText, colleges])
+  }, [countyScoped, searchText, colleges, pointsRange])
 
-  const hasFilters = Boolean(searchText.trim() || regions.length || counties.length || colleges.length)
+  const hasFilters = Boolean(searchText.trim() || regions.length || counties.length || colleges.length || hasPointsRange(pointsRange))
 
   const clearFilters = () => {
     setSearchText("")
     setRegions([])
     setCounties([])
     setColleges([])
+    setPointsRange([0, 1000])
   }
 
   const toggleShowPoints = (checked) => {
@@ -635,6 +639,7 @@ const Level8Choices = () => {
             value={colleges}
             onChange={setColleges}
           />
+          <PointsFilter value={pointsRange} onChange={setPointsRange} />
         </div>
       </div>
 

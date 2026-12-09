@@ -103,6 +103,10 @@
   width: 100%;
 }
 
+.l8-points-filter .ant-slider {
+  margin: 10px 14px 24px;
+}
+
 /* Multi-select filters */
 .l8-filter {
   display: flex;
