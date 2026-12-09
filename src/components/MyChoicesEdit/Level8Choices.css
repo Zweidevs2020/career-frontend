@@ -471,6 +471,53 @@
 
 
 @media (max-width: 780px) {
+  /* Give phone users a full finger-sized target, including at both endpoints. */
+  .l8-points-filter .ant-slider.ant-slider-horizontal {
+    height: 44px;
+    padding-block: 19px;
+    margin: 4px 24px 24px;
+  }
+
+  .l8-points-filter .ant-slider.ant-slider-horizontal .ant-slider-rail,
+  .l8-points-filter .ant-slider.ant-slider-horizontal .ant-slider-track,
+  .l8-points-filter .ant-slider.ant-slider-horizontal .ant-slider-step {
+    height: 6px;
+  }
+
+  .l8-points-filter .ant-slider.ant-slider-horizontal .ant-slider-step {
+    top: 19px;
+  }
+
+  .l8-points-filter .ant-slider.ant-slider-horizontal .ant-slider-handle {
+    width: 44px;
+    height: 44px;
+    inset-block-start: 0;
+    touch-action: none;
+  }
+
+  /* Keep the target and visible circle centred during focus and dragging too. */
+  .l8-points-filter .ant-slider.ant-slider-horizontal .ant-slider-handle::before {
+    width: 44px;
+    height: 44px;
+    inset-inline-start: 0;
+    inset-block-start: 0;
+  }
+
+  .l8-points-filter .ant-slider.ant-slider-horizontal .ant-slider-handle::after {
+    width: 24px;
+    height: 24px;
+    inset-inline-start: 10px;
+    inset-block-start: 10px;
+  }
+
+  .l8-points-filter .ant-slider.ant-slider-horizontal .ant-slider-mark {
+    top: 44px;
+  }
+
+  .l8-points-filter .ant-slider.ant-slider-horizontal .ant-slider-dot {
+    inset-block-start: -1px;
+  }
+
   .l8-wrapper {
     margin: 0 4px 12px;
     padding: 14px 12px 16px;
