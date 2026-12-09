@@ -23,6 +23,7 @@ import {
 } from "@ant-design/icons"
 import { deleteApiWithAuth, getApiWithAuth, patchApiWithAuth, postApiWithAuth } from "../../utils/api"
 import { MobileCourseCard, MobileRank, useIsMobile } from "./MobileCourseCard"
+import PointsFilter, { hasPointsRange, matchesPointsRange } from "./PointsFilter"
 import "./Level8Choices.css"
 import "./ChoicesSection.css"
 
@@ -521,6 +522,8 @@ const CatalogueSection = ({ config }) => {
   const [searchText, setSearchText] = useState("")
   const [selected, setSelected] = useState(() => Object.fromEntries(config.filters.map((f) => [f.key, []])))
   const [showPoints, setShowPoints] = useState(() => readJson(pointsKey, true) !== false)
+  const [pointsRange, setPointsRange] = useState([0, 1000])
+  const filterPointsColumn = config.columns.find((column) => column.type === "points")
 
   const catalogueIdentity = config.identity
   const savedIdentity = config.savedIdentity || config.identity
@@ -585,22 +588,23 @@ const CatalogueSection = ({ config }) => {
 
   const filteredCourses = useMemo(() => {
     const query = searchText.trim().toLowerCase()
-    if (!query) return filterSteps.scoped
     const searchValues = config.searchValues || ((item) => config.searchKeys.map((key) => item?.[key]))
-    return filterSteps.scoped.filter((item) =>
-      searchValues(item).some((value) =>
+    return filterSteps.scoped.filter((item) => {
+      if (filterPointsColumn && !matchesPointsRange(valueOf(filterPointsColumn, item), pointsRange)) return false
+      return !query || searchValues(item).some((value) =>
         String(value ?? "")
           .toLowerCase()
           .includes(query),
-      ),
-    )
-  }, [filterSteps.scoped, searchText, config])
+      )
+    })
+  }, [filterSteps.scoped, searchText, config, filterPointsColumn, pointsRange])
 
-  const hasFilters = Boolean(searchText.trim() || Object.values(selected).some((values) => values.length))
+  const hasFilters = Boolean(searchText.trim() || Object.values(selected).some((values) => values.length) || (filterPointsColumn && hasPointsRange(pointsRange)))
 
   const clearFilters = () => {
     setSearchText("")
     setSelected(Object.fromEntries(config.filters.map((f) => [f.key, []])))
+    setPointsRange([0, 1000])
   }
 
   const toggleShowPoints = (checked) => {
@@ -732,7 +736,7 @@ const CatalogueSection = ({ config }) => {
           value={searchText}
           onChange={(event) => setSearchText(event.target.value)}
         />
-        {visibleFilters.length > 0 && (
+        {(visibleFilters.length > 0 || pointsColumn) && (
           <div className="l8-selects">
             {visibleFilters.map(({ filter, options }) => (
               <MultiSelectFilter
@@ -744,6 +748,7 @@ const CatalogueSection = ({ config }) => {
                 onChange={(values) => setSelected((prev) => ({ ...prev, [filter.key]: values }))}
               />
             ))}
+            {pointsColumn && <PointsFilter value={pointsRange} onChange={setPointsRange} />}
           </div>
         )}
       </div>
