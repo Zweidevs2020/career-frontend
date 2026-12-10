@@ -77,6 +77,42 @@
   min-height: 44px;
 }
 
+@media (max-width: 650px) {
+  .educationalGuidanceMainDiv .educationalTestsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .educationalGuidanceMainDiv .educationalTestCard {
+    padding: 16px 8px;
+    gap: 16px;
+  }
+
+  .educationalGuidanceMainDiv .educationalTestVisual {
+    height: 110px;
+  }
+
+  .educationalGuidanceMainDiv .educationalTestThumbnail,
+  .educationalGuidanceMainDiv .educationalTestScore {
+    width: 100%;
+    max-width: 110px;
+    height: auto;
+    max-height: 110px;
+    aspect-ratio: 1;
+  }
+
+  .educationalGuidanceMainDiv .educationalTestTitle {
+    font-size: 16px;
+    line-height: 24px;
+  }
+
+  .educationalGuidanceMainDiv .educationalTestAction {
+    width: 100%;
+    font-size: 14px;
+    padding-inline: 4px;
+  }
+}
+
 
 
 .quizMain {
