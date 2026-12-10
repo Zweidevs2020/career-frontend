@@ -87,202 +87,70 @@ const EducationalGuidance = () => {
           ) : quizz.length === 0 ? (
             <div className="quizDetailsStyle">No Data Found</div>
           ) : (
-            quizz
-              .sort((a, b) => {
-                const getNumericPart = (str) => parseInt(str.match(/\d+/)[0]);
-                return getNumericPart(a.name) - getNumericPart(b.name);
-              })
-              .map((item) => (
-                <div className="quizMain">
-                  <div className="quizStyle" key={item.id}>
-                    <div
-                      className={
-                        item.complete ? "width90" : "mobileEducationalRow"
-                      }
-                    >
-                      <div
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          width: "55%",
-                        }}
-                      >
-                        <img
-                          src={item.image}
-                          alt=""
-                          style={{ width: 68, height: 68 }}
-                        />
-                        <div style={{ marginLeft: 20 }}>
-                          <div className="quizHeadingStyle">{item.name}</div>
-                          <div className="quizDetailsStyle">
-                            {item.description}
-                          </div>
-                        </div>
-                      </div>
-                      {!item.complete ? (
-                        <div className="takeTestMobile">
-                          <MyCareerGuidanceButton
-                            width="100%"
-                            label="Take Test"
-                            className="takebutton "
-                            type="button"
-                            htmlType="button"
-                            onClick={() => {
-                              if (item.youtube_link?.length !== 0) {
-                                setTestId(
-                                  `https://www.youtube.com/embed/${item.youtube_link}`
-                                );
-                                navigate("/video", {
-                                  state: {
-                                    data: item,
-                                    videoId: `https://www.youtube.com/embed/${item.youtube_link}`,
-                                  },
-                                });
-                              } else {
-                                navigate("/educational-guidance-test", {
-                                  state: { data: item },
-                                });
-                              }
-                            }}
-                          />
+            <div className="educationalTestsGrid">
+              {[...quizz]
+                .sort((a, b) => {
+                  const getNumericPart = (str) => parseInt(str.match(/\d+/)[0]);
+                  return getNumericPart(a.name) - getNumericPart(b.name);
+                })
+                .map((item) => (
+                  <article className="educationalTestCard" key={item.id}>
+                    <div className="educationalTestVisual">
+                      {item.complete ? (
+                        <div
+                          className="educationalTestScore"
+                          role="img"
+                          aria-label={`Score: ${item.score || 0} out of ${item.total_score}`}
+                        >
+                          <CircularProgressbarWithChildren
+                            value={item.score || 0}
+                            minValue={0}
+                            maxValue={item.total_score}
+                            styles={buildStyles({
+                              pathColor: showColor(item.score),
+                              rotation: 0.99,
+                              strokeLinecap: "dashboard",
+                              pathTransitionDuration: 0.5,
+                              trailColor: "#d6d6d6",
+                            })}
+                          >
+                            <div className="pointsText">
+                              {item.score || 0}/{item.total_score}
+                            </div>
+                            <div className="cao2ndText">
+                              <strong>Points</strong>
+                            </div>
+                          </CircularProgressbarWithChildren>
                         </div>
                       ) : (
-                        <div className="retakeChart">
-                          <div className="quizBoard">
-                            {/* <CircularProgressbarWithChildren
-                              value={singlequizData?.score}
-                              minValue={0}
-                              maxValue={data?.total_score}
-                              styles={buildStyles({
-                                pathColor: calculateProgressColor(
-                                  localStorage.getItem("obtained_score") || 0
-                                ),
-                                // pathColor: "#1476b7",
-                                pathColor: showColor(item.score),
-                                rotation: 0.99,
-                                strokeLinecap: "dashboard",
-                                textSize: "19px",
-                                pathTransitionDuration: 0.5,
-                                textColor: "#263238",
-                                trailColor: "#d6d6d6",
-                              })}
-                            >
-                              <div className="pointsText">
-                                {item.score || 0}/{item.total_score}
-                              </div>
-                              <div className="cao2ndText">
-                                <strong>Points</strong>
-                              </div>
-                            </CircularProgressbarWithChildren> */}
-                            <CircularProgressbarWithChildren
-                              value={item?.score}
-                              minValue={0}
-                              maxValue={item?.total_score}
-                              styles={buildStyles({
-                                // Use the dynamically calculated progress color
-                                // pathColor: calculateProgressColor(data?.obtained_score),
-                                // pathColor: "#1476b7",
-                                pathColor: showColor(item.score),
-                                rotation: 0.99,
-                                strokeLinecap: "dashboard",
-                                textSize: "19px",
-                                pathTransitionDuration: 0.5,
-                                textColor: "#263238",
-                                trailColor: "#d6d6d6",
-                              })}
-                            >
-                              <div className="pointsText">
-                                {item.score || 0}/{item.total_score}
-                              </div>
-                              <div className="cao2ndText">
-                                <strong>Points</strong>
-                              </div>
-                            </CircularProgressbarWithChildren>
-                          </div>
-                          <div className="retake">
-                            <MyCareerGuidanceButton
-                              label="Retake"
-                              className="takebutton"
-                              type="button"
-                              htmlType="button"
-                              onClick={() => {
-                                if (item.youtube_link?.length !== 0) {
-                                  setTestId(
-                                    `https://www.youtube.com/embed/${item.youtube_link}`
-                                  );
-                                  navigate("/video", {
-                                    state: {
-                                      data: item,
-                                      videoId: `https://www.youtube.com/embed/${item.youtube_link}`,
-                                    },
-                                  });
-                                } else {
-                                  navigate("/educational-guidance-test", {
-                                    state: { data: item },
-                                  });
-                                }
-                              }}
-                            />
-                          </div>
-                        </div>
+                        <img src={item.image} alt="" className="educationalTestThumbnail" />
                       )}
                     </div>
-                  </div>
-                  <div className="educationalButtonBottom">
-                    {item.complete ? (
-                      <MyCareerGuidanceButton
-                        label="Retake"
-                        width="100%"
-                        className="takebutton"
-                        type="button"
-                        htmlType="button"
-                        onClick={() => {
-                          if (item.youtube_link?.length !== 0) {
-                            setTestId(
-                              `https://www.youtube.com/embed/${item.youtube_link}`
-                            );
-                            navigate("/video", {
-                              state: {
-                                data: item,
-                                videoId: `https://www.youtube.com/embed/${item.youtube_link}`,
-                              },
-                            });
-                          } else {
-                            navigate("/educational-guidance-test", {
-                              state: { data: item },
-                            });
-                          }
-                        }}
-                      />
-                    ) : (
-                      <MyCareerGuidanceButton
-                        width="100%"
-                        label="Take Test"
-                        className="takebutton "
-                        type="button"
-                        htmlType="button"
-                        onClick={() => {
-                          if (item.youtube_link?.length !== 0) {
-                            setTestId(
-                              `https://www.youtube.com/embed/${item.youtube_link}`
-                            );
-                            navigate("/video", {
-                              state: {
-                                data: item,
-                                videoId: `https://www.youtube.com/embed/${item.youtube_link}`,
-                              },
-                            });
-                          } else {
-                            navigate("/educational-guidance-test", {
-                              state: { data: item },
-                            });
-                          }
-                        }}
-                      />
-                    )}
-                  </div>
-                </div>
-              ))
+                    <h2 className="educationalTestTitle">{item.name}</h2>
+                    <MyCareerGuidanceButton
+                      label={item.complete ? "Retake" : "Take Test"}
+                      className="takebutton educationalTestAction"
+                      type="button"
+                      htmlType="button"
+                      onClick={() => {
+                        if (item.youtube_link?.length) {
+                          setTestId(`https://www.youtube.com/embed/${item.youtube_link}`);
+                          navigate("/video", {
+                            state: {
+                              data: item,
+                              videoId: `https://www.youtube.com/embed/${item.youtube_link}`,
+                            },
+                          });
+                        } else {
+                          navigate("/educational-guidance-test", {
+                            state: { data: item },
+                          });
+                        }
+                      }}
+                    />
+                  </article>
+                ))}
+            </div>
           )}
         </div>
       </div>
