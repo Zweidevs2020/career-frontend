@@ -6,8 +6,10 @@ export const hasPointsRange = ([min, max]) => min !== 0 || max !== 1000
 export const matchesPointsRange = (value, range) => {
   // Keep courses without numeric points visible until the student narrows the range.
   if (!hasPointsRange(range)) return true
-  if (value == null || String(value).trim() === "") return false
-  const points = Number(value)
+  // Ignore leading/trailing # annotations without changing the displayed value.
+  const numericValue = String(value ?? "").trim().replace(/^#+|#+$/g, "").trim()
+  if (!numericValue) return false
+  const points = Number(numericValue)
   return Number.isFinite(points) && points >= range[0] && points <= range[1]
 }
 
