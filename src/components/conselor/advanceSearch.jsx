@@ -1,3 +1,4 @@
+import CounsellorSchoolYear from "../SchoolYear/CounsellorSchoolYear";
 // import React, { useState, useEffect } from "react";
 // import Table from "./table";
 
@@ -233,7 +234,10 @@ const AdvancedTable = ({
       <Table
         columns={columns}
         data={filteredData}
-        renderCell={(key, value, row) => highlightText(value)}
+        renderCell={(key, value, row) => key === "school_year_label" ? (
+          <CounsellorSchoolYear studentId={row.id} year={row.school_year} readOnly={row.is_read_only === true}
+            onUpdated={(result) => setData((previous) => previous.map((student) => student.id === row.id ? { ...student, ...result } : student))} />
+        ) : highlightText(value)}
         onViewDetails={onViewDetails}
         cvDetails={cvDetails}
         onToggleStudentSelection={onToggleStudentSelection}

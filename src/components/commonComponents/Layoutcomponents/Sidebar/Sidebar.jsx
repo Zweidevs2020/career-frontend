@@ -1,3 +1,4 @@
+import { schoolYearLabel } from "../../../SchoolYear/schoolYearApi";
 import React, { useState, useEffect } from "react";
 import {
   Modal,
@@ -797,6 +798,10 @@ const Sidebar = ({ children, flags }) => {
                     </div>
                   </div>
                   <Row gutter={[16, 16]} justify="center" className="mt-4">
+                    <Col xs={24}>
+                      <div className="text-sm text-gray-600">School year</div>
+                      <div className="text-base font-medium text-gray-800">{userData.school_year_label || schoolYearLabel(userData.school_year)}</div>
+                    </Col>
                     <Col xs={24} md={12}>
                       <Input
                         value={userData.full_name}
@@ -1296,6 +1301,10 @@ const Sidebar = ({ children, flags }) => {
                     </div>
                   </div>
                   <Row gutter={[16, 16]} justify="center" className="mt-4">
+                    <Col xs={24}>
+                      <div className="text-sm text-gray-600">School year</div>
+                      <div className="text-base font-medium text-gray-800">{userData.school_year_label || schoolYearLabel(userData.school_year)}</div>
+                    </Col>
                     <Col xs={24} md={12}>
                       <Input
                         value={userData.full_name}

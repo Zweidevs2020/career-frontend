@@ -1,0 +1,147 @@
+/* Scoped to school-year controls so existing forms keep their styling. */
+.school-year-field {
+  width: 100%;
+  min-width: 0;
+}
+
+.school-year-field .school-year-select.ant-select.ant-select-single:not(.ant-select-customize-input) .ant-select-selector {
+  height: 50px;
+  padding: 0 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+  font-size: 14px;
+  color: #1e293b;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.school-year-field .school-year-select.ant-select.ant-select-single:not(.ant-select-customize-input):not(.ant-select-disabled):hover .ant-select-selector {
+  border-color: #1476b7;
+}
+
+.school-year-field .school-year-select.ant-select.ant-select-single.ant-select-focused:not(.ant-select-disabled):not(.ant-select-customize-input) .ant-select-selector {
+  border-color: #1476b7;
+  box-shadow: 0 0 0 3px rgba(20, 118, 183, 0.12);
+}
+
+.school-year-field .school-year-select .ant-select-selection-placeholder {
+  color: #94a3b8;
+}
+
+.school-year-field .school-year-select.ant-select-disabled .ant-select-selector {
+  background: #f8fafc;
+}
+
+.signup-school-year .school-year-field .school-year-select.ant-select.ant-select-single .ant-select-selector {
+  border-color: #d3d3d3;
+  border-radius: 12px;
+  padding-inline: 20px;
+  font-family: "Poppins", sans-serif;
+  font-size: 16px;
+}
+
+.signup-school-year .ant-form-item-extra {
+  margin-top: 8px;
+  font-size: 12px;
+  line-height: 18px;
+  color: #64748b;
+}
+
+.school-year-editor {
+  width: 240px;
+  max-width: 100%;
+  text-align: left;
+}
+
+.school-year-editor-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.school-year-editor-actions .ant-btn {
+  min-height: 40px;
+  padding-inline: 16px;
+  border-radius: 8px;
+  font-weight: 500;
+}
+
+.school-year-editor-actions .school-year-cancel.ant-btn {
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  color: #475569;
+}
+
+.school-year-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
+  width: 100%;
+  margin-bottom: 24px;
+  padding: 20px;
+  border: 1px solid #dce6f4;
+  border-radius: 12px;
+  background: #f8fafc;
+}
+
+.school-year-card-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  flex: 1 1 220px;
+}
+
+.school-year-card-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: #e8f2fa;
+  color: #1476b7;
+  font-size: 20px;
+}
+
+.school-year-card h2 {
+  margin: 0 0 4px;
+  color: #1e293b;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+}
+
+.school-year-card p {
+  margin: 0;
+  color: #64748b;
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.school-year-card .school-year-editor {
+  width: 320px;
+}
+
+@media (max-width: 650px) {
+  .school-year-card {
+    padding: 16px;
+    gap: 16px;
+  }
+
+  .school-year-card-heading {
+    flex-basis: 100%;
+  }
+
+  .school-year-card .school-year-editor {
+    width: 100%;
+  }
+
+  .school-year-editor-actions .ant-btn {
+    min-height: 44px;
+  }
+}

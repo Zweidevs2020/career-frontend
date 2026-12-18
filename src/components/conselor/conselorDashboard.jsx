@@ -172,6 +172,7 @@ const ConselorDashboard = () => {
     { key: "full_name", label: "Full Name" },
     { key: "progress", label: "Progress" },
     { key: "email", label: "Email" },
+    { key: "school_year_label", label: "Year" },
     { key: "notes", label: "Notes" },
   ];
 
