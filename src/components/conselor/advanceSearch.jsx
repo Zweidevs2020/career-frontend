@@ -1,4 +1,6 @@
 import CounsellorSchoolYear from "../SchoolYear/CounsellorSchoolYear";
+import { schoolYearLabel } from "../SchoolYear/schoolYearApi";
+import styles from "./studentYearFilter.module.css";
 // import React, { useState, useEffect } from "react";
 // import Table from "./table";
 
@@ -106,7 +108,7 @@ import CounsellorSchoolYear from "../SchoolYear/CounsellorSchoolYear";
 
 // export default AdvancedTable;
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import Table from "./table";
 
 const Spinner = () => (
@@ -142,31 +144,28 @@ const AdvancedTable = ({
   onDeleteSingleStudent, // New prop
 }) => {
   const [data, setData] = useState([]);
-  const [filteredData, setFilteredData] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
+  const [yearFilter, setYearFilter] = useState("all");
+  const hasYearColumn = columns.some((column) => column.key === "school_year_label");
 
   useEffect(() => {
     setData(initialData);
-    setFilteredData(initialData);
   }, [initialData]);
 
-  useEffect(() => {
-    if (!searchTerm) {
-      setFilteredData(data);
-      return;
-    }
+  const filteredData = useMemo(() => {
     const lowercasedFilter = searchTerm.toLowerCase();
-    const filtered = data.filter((item) =>
-      [...columns, { key: "email" }].some((column) => {
+    return data.filter((item) => {
+      if (hasYearColumn && yearFilter !== "all") {
+        const missing = item.school_year == null || item.school_year === "";
+        if (yearFilter === "unset" ? !missing : missing || Number(item.school_year) !== Number(yearFilter)) return false;
+      }
+      return !searchTerm || [...columns, { key: "email" }].some((column) => {
         const key = typeof column === "object" && column.key ? column.key : column;
         const value = item[key];
-        return (
-          value && value.toString().toLowerCase().includes(lowercasedFilter)
-        );
-      })
-    );
-    setFilteredData(filtered);
-  }, [searchTerm, data, columns]);
+        return value && value.toString().toLowerCase().includes(lowercasedFilter);
+      });
+    });
+  }, [searchTerm, data, columns, yearFilter, hasYearColumn]);
 
   const highlightText = (text) => {
     if (!text || typeof text !== "string") return text;
@@ -187,18 +186,23 @@ const AdvancedTable = ({
 
   return (
     <div style={{ width: "100%", padding: "1rem" }}>
-      <div
-        style={{
-          marginBottom: "1rem",
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center", // Align items vertically in the middle
-        }}
-      >
+      <div className={styles.toolbar}>
         <h3 className="md:text-xl sm:text-sm font-semibold mb-6 text-black text-start">
           Students List
         </h3>
-        <div className="flex items-center space-x-4">
+        <div className={styles.controls}>
+          {hasYearColumn && (
+            <label className={styles.yearFilter}>
+              <span>School year</span>
+              <select aria-label="Filter by school year" value={yearFilter} onChange={(event) => setYearFilter(event.target.value)}>
+                <option value="all">All school years</option>
+                {Array.from({ length: 7 }, (_, index) => index + 1).map((year) => (
+                  <option key={year} value={year}>{schoolYearLabel(year)}</option>
+                ))}
+                <option value="unset">Not selected</option>
+              </select>
+            </label>
+          )}
           {" "}
           {/* Container for search and delete button */}
           <input
@@ -241,7 +245,7 @@ const AdvancedTable = ({
         onViewDetails={onViewDetails}
         cvDetails={cvDetails}
         onToggleStudentSelection={onToggleStudentSelection}
-        onSelectAllStudents={onSelectAllStudents}
+        onSelectAllStudents={(event) => onSelectAllStudents(event, filteredData.filter((student) => !student.is_read_only).map((student) => student.id))}
         selectedStudentIds={selectedStudentIds}
         onDeleteSingleStudent={onDeleteSingleStudent} // Pass down the new prop
       />

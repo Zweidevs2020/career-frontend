@@ -9,7 +9,7 @@ jest.mock("./schoolYearApi", () => ({ saveSchoolYear: jest.fn(), schoolYearError
 jest.mock("./SchoolYearSelect", () => ({ value, onChange, disabled }) => <select aria-label="School year" value={value || ""} disabled={disabled} onChange={(event) => onChange(Number(event.target.value))}><option value="">Select</option><option value="3">3rd Year</option></select>);
 jest.mock("antd", () => ({
   Modal: ({ children, footer, title, closable, maskClosable, keyboard }) => <div role="dialog" aria-label={title} data-dismissible={String(closable || maskClosable || keyboard)}>{children}{footer}</div>,
-  Button: ({ children, loading, disabled, onClick }) => <button disabled={loading || disabled} onClick={onClick}>{children}</button>,
+  Button: ({ children, loading, disabled, onClick, style }) => <button style={style} disabled={loading || disabled} onClick={onClick}>{children}</button>,
   Alert: ({ message }) => <div role="alert">{message}</div>,
 }));
 let context;
@@ -26,8 +26,10 @@ test("requires a first selection and refreshes the profile after confirmation", 
   render(<SchoolYearGate><div>Dashboard</div></SchoolYearGate>);
   expect(screen.queryByText("Dashboard")).toBeNull();
   expect(screen.getByRole("button", { name: "Save and continue" }).disabled).toBe(true);
+  expect(screen.getByRole("button", { name: "Save and continue" })).toHaveStyle({ backgroundColor: "#e2e8f0" });
   expect(screen.getByRole("dialog").getAttribute("data-dismissible")).toBe("false");
   fireEvent.change(screen.getByRole("combobox"), { target: { value: "3" } });
+  expect(screen.getByRole("button", { name: "Save and continue" })).toHaveStyle({ backgroundColor: "#1476b7", color: "#fff" });
   fireEvent.click(screen.getByRole("button", { name: "Save and continue" }));
   await waitFor(() => expect(context.updateSchoolYear).toHaveBeenCalledWith(result));
   expect(context.refreshUserData).toHaveBeenCalled();

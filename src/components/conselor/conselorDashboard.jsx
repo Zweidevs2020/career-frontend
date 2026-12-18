@@ -112,13 +112,13 @@ const ConselorDashboard = () => {
     );
   };
 
-  const onSelectAllStudents = (event) => {
+  const onSelectAllStudents = (event, visibleStudentIds) => {
     if (event.target.checked) {
       // Select all students currently in the filtered data
       const allStudentIds = data
         .filter((student) => !student.is_read_only)
         .map((student) => student.id);
-      setSelectedStudentIds(allStudentIds);
+      setSelectedStudentIds(visibleStudentIds || allStudentIds);
     } else {
       // Deselect all
       setSelectedStudentIds([]);
