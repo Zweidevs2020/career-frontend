@@ -190,7 +190,7 @@ const Table = ({
     data &&
     data.some((row) => !row.is_read_only) &&
     selectedStudentIds &&
-    selectedStudentIds.length === data.filter((row) => !row.is_read_only).length;
+    data.filter((row) => !row.is_read_only).every((row) => selectedStudentIds.includes(row.id));
   const hasWritableStudents = data?.some((row) => !row.is_read_only);
 
   return (

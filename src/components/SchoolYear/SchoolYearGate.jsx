@@ -23,7 +23,7 @@ export default function SchoolYearGate({ children }) {
     finally { setSaving(false); }
   };
   return <Modal open centered title="What year are you in?" closable={false} maskClosable={false} keyboard={false}
-    footer={<Button type="primary" size="large" loading={saving} disabled={!year} onClick={save}>Save and continue</Button>}>
+    footer={<Button type="primary" size="large" style={{ backgroundColor: year ? "#1476b7" : "#e2e8f0", borderColor: year ? "#1476b7" : "#cbd5e1", color: year ? "#fff" : "#64748b" }} loading={saving} disabled={!year} onClick={save}>Save and continue</Button>}>
     <p style={{ marginBottom: 16 }}>Select your current year in school. Once saved, only your guidance counsellor can change it.</p>
     <SchoolYearSelect value={year} onChange={setYear} disabled={saving} />
     {error && <Alert style={{ marginTop: 16 }} type="error" showIcon message={error} />}
