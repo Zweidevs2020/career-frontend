@@ -17,6 +17,7 @@ const readPendingSchoolSelection = () => {
 export const useSubscribe = () => useContext(SubscribeContext);
 
 export const SubscribeProvider = ({ children }) => {
+  const [schoolYearProfile, updateSchoolYear] = useState(null);
   const [subscribe, setSubscribe] = useState(null);
   const [loading, setLoading] = useState(true);
   const [requiresSchoolSelection, setRequiresSchoolSelection] = useState(readPendingSchoolSelection);
@@ -39,6 +40,7 @@ export const SubscribeProvider = ({ children }) => {
         if (response?.data?.status === 200) {
           console.log("payload api", response.data);
           setSubscribe(response?.data?.data?.is_subscribed);
+          updateSchoolYear(response.data.data);
           if (typeof response?.data?.data?.requires_school_selection === "boolean") {
             updateSchoolSelection(response.data.data.requires_school_selection);
           }
@@ -57,7 +59,7 @@ export const SubscribeProvider = ({ children }) => {
   }, [getUserData]);
   console.log(subscribe, "from context");
   return (
-    <SubscribeContext.Provider value={{ subscribe, loading, setSubscribe, requiresSchoolSelection, updateSchoolSelection }}>
+    <SubscribeContext.Provider value={{ subscribe, loading, setSubscribe, requiresSchoolSelection, updateSchoolSelection, schoolYearProfile, updateSchoolYear, refreshUserData: getUserData }}>
       {children}
     </SubscribeContext.Provider>
   );

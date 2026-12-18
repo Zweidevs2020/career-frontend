@@ -22,9 +22,12 @@ import { useSubscribe } from "../../../context/subscribe";
 import TermsAndConditions from "./TermsAndConditions";
 import PrivacyPolicy from "./PrivacyPolicy";
 
+import SchoolYearSelect from "../../SchoolYear/SchoolYearSelect";
+import { schoolYearError } from "../../SchoolYear/schoolYearApi";
+
 const Signup = () => {
   const navigate = useNavigate();
-  const { setSubscribe } = useSubscribe();
+  const { setSubscribe, refreshUserData } = useSubscribe();
   const [loading, setLoading] = useState(false);
   const [data, setData] = useState({});
   const [schools, setSchools] = useState([]);
@@ -83,6 +86,7 @@ const Signup = () => {
         const isSubscribed = response.data.is_subscribed || false;
         setSubscribe(isSubscribed);
         setToken(response.data.access_token);
+        refreshUserData();
         if (isSubscribed) {
           navigate("/dashboard");
         } else {
@@ -90,7 +94,8 @@ const Signup = () => {
         }
       } else {
         setLoading(false);
-        message.error(response.data.message);
+        message.error(response.data?.school_year || response.data?.data?.school_year
+          ? schoolYearError({ response }) : response.data.message);
       }
     } catch (error) {
       setLoading(false);
@@ -287,6 +292,10 @@ const Signup = () => {
                 </Select.Option>
               ))}
             </Select>
+          </Form.Item>
+
+          <Form.Item name="school_year" className="signup-school-year" extra="Choose your current year. Your counsellor can update it later." rules={[{ required: true, message: "Please select your current school year." }]}>
+            <SchoolYearSelect placeholder="School year" onChange={(school_year) => setData((previous) => ({ ...previous, school_year }))} />
           </Form.Item>
 
           <Form.Item name="profile_image" style={{ marginTop: "10px" }}>

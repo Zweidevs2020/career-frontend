@@ -56,6 +56,8 @@ import GoogleAnalytics from "./components/GoogleAnalytics/GoogleAnalytics";
 import SchoolSelectionGate from "./components/authComponents/SchoolSelection/SchoolSelectionGate";
 import { saveSchoolSelection } from "./components/authComponents/SchoolSelection/schoolSelectionApi";
 
+import SchoolYearGate from "./components/SchoolYear/SchoolYearGate";
+
 function App() {
   const { subscribe, loading } = useSubscribe();
 
@@ -63,6 +65,7 @@ function App() {
     <BrowserRouter>
       <GoogleAnalytics />
       <SchoolSelectionGate onSave={saveSchoolSelection}>
+      <SchoolYearGate>
       <Routes>
         <Route
           path="/"
@@ -368,6 +371,7 @@ function App() {
           <Route path="student-notes/:id" element={<StudentNotesPage />} />
         </Route>
       </Routes>
+      </SchoolYearGate>
       </SchoolSelectionGate>
     </BrowserRouter>
   );

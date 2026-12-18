@@ -3,11 +3,13 @@ import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import axios from "axios";
 import { message, Modal } from "antd";
-import { ExclamationCircleOutlined } from '@ant-design/icons';
+import { CalendarOutlined, ExclamationCircleOutlined } from '@ant-design/icons';
 import { API_URL } from "../../utils/constants";
 import showPasswordIcon from "../../assets/eyeball.svg";
 import hidePasswordIcon from "../../assets/hidePassword.svg";
 import StudentEmailCard from "./StudentEmailCard";
+
+import CounsellorSchoolYear from "../SchoolYear/CounsellorSchoolYear";
 
 const { confirm } = Modal;
 
@@ -20,6 +22,8 @@ const ChangePassword = () => {
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isReadOnly, setIsReadOnly] = useState(null);
+  const [schoolYear, setSchoolYear] = useState(null);
+  const [schoolYearLoaded, setSchoolYearLoaded] = useState(false);
   const [studentEmail, setStudentEmail] = useState("");
 
   const getCookie = (name) => {
@@ -44,6 +48,8 @@ const ChangePassword = () => {
           { headers: { Authorization: `Bearer ${token}` } }
         );
         setIsReadOnly(response?.data?.is_read_only === true);
+        setSchoolYear(response?.data?.school_year ?? response?.data?.data?.school_year ?? null);
+        setSchoolYearLoaded(true);
         setStudentEmail(
           response?.data?.email ||
             response?.data?.user?.email ||
@@ -172,6 +178,18 @@ const ChangePassword = () => {
   return (
     <div className="p-6 bg-white rounded-lg shadow-md flex flex-col items-center">
       <StudentEmailCard studentId={id} email={studentEmail} onUpdated={setStudentEmail} />
+      <section className="school-year-card" aria-label="Student school year">
+        <div className="school-year-card-heading">
+          <span className="school-year-card-icon" aria-hidden="true"><CalendarOutlined /></span>
+          <div>
+            <h2>School year</h2>
+            <p>Assign or update the student’s current year in school.</p>
+          </div>
+        </div>
+        {schoolYearLoaded ? (
+          <CounsellorSchoolYear studentId={id} year={schoolYear} onUpdated={(result) => setSchoolYear(result.school_year)} />
+        ) : <p role="alert">Could not load the school year. Please refresh to try again.</p>}
+      </section>
       <h1 className="text-2xl font-bold mb-4 text-gray-800">Change Student Password</h1>
       <form onSubmit={handleSubmit} className="space-y-6 w-1/2 ">
         <div className="relative">

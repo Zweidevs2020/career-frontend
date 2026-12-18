@@ -25,7 +25,7 @@ import { resolveModuleName } from "typescript";
 const Login = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { setSubscribe, updateSchoolSelection } = useSubscribe();
+  const { setSubscribe, updateSchoolSelection, updateSchoolYear } = useSubscribe();
   const [loading, setLoading] = useState(false);
   const [guestLoading, setGuestLoading] = useState(false);
   const [activeTab, setActiveTab] = useState(
@@ -50,6 +50,7 @@ const Login = () => {
       setRefreshToken(response?.data?.refresh);
       setActiveAccountView(ACCOUNT_VIEWS.STUDENT);
       updateSchoolSelection(response.data.requires_school_selection === true);
+      updateSchoolYear(response.data);
       setSubscribe(response.data.is_subscribed);
 
       if (response.data.is_subscribed) {
@@ -93,6 +94,7 @@ const Login = () => {
       setToken(response?.data?.access);
       setRefreshToken(response?.data?.refresh);
       setActiveAccountView(ACCOUNT_VIEWS.COUNSELLOR);
+      updateSchoolYear({ requires_school_year_selection: false });
       // setConselorToken(response?.data?.access);
       // setSubscribe(response.data.is_subscribed);
 
