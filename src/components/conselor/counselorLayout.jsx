@@ -1,3 +1,4 @@
+import AppTypography from "../commonComponents/AppTypography";
 // import React, { useState, useEffect } from "react";
 // import { Outlet } from "react-router-dom";
 // import Navbar from "./navbar";
@@ -261,8 +262,8 @@ const CounselorLayout = () => {
       {/* Main Content */}
       <div style={{ width: "100%", height: "100vh", overflow: "auto" }}>
         <Navbar />
-        <div className="md:p-9 bg-white md:h-[89vh] overflow-hidden overflow-y-auto">
-          <Outlet />
+        <div className="md:p-9 bg-white md:h-[89vh] overflow-hidden overflow-y-auto mg-app-content">
+          <AppTypography><Outlet /></AppTypography>
         </div>
       </div>
     </div>
