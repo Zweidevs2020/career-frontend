@@ -1,3 +1,4 @@
+import AppTypography from "../../AppTypography";
 import { schoolYearLabel } from "../../../SchoolYear/schoolYearApi";
 import React, { useState, useEffect } from "react";
 import {
@@ -629,7 +630,7 @@ const Sidebar = ({ children, flags }) => {
               >
                 <MyCareerGuidanceButton
                   label="Logout"
-                  className="logoutButton"
+                  className="logoutButton mg-logout-type"
                   type="primary"
                   htmlType="button"
                   onClick={logoutUser}
@@ -690,14 +691,16 @@ const Sidebar = ({ children, flags }) => {
               </div>
             </Header>
             <Content className="marginContent" style={{ overflow: "auto" }}>
-              <div className="site-layout-background">
+              <div className="site-layout-background mg-app-content">
+                <AppTypography>
                 {currentUrl === "/dashboard" && React.isValidElement(children)
                   ? React.cloneElement(children, { isFreeTrial: userData.is_free_trial })
                   : children}
+                </AppTypography>
               </div>
             </Content>
             <Modal
-              className="modalStyleClass2"
+              className="modalStyleClass2 mg-app-content"
               width={800}
               bodyStyle={{
                 background: "none",
@@ -1131,7 +1134,7 @@ const Sidebar = ({ children, flags }) => {
             >
               <MyCareerGuidanceButton
                 label="Logout"
-                className="mobLogoutBtn"
+                className="mobLogoutBtn mg-logout-type"
                 type="primary"
                 htmlType="button"
                 onClick={logoutUser}
@@ -1191,15 +1194,17 @@ const Sidebar = ({ children, flags }) => {
               </div>
             </Header>
             <Content className="marginContent">
-              <div className="site-layout-background">
+              <div className="site-layout-background mg-app-content">
+                <AppTypography>
                 {currentUrl === "/dashboard" && React.isValidElement(children)
                   ? React.cloneElement(children, { isFreeTrial: userData.is_free_trial })
                   : children}
+                </AppTypography>
               </div>
             </Content>
 
             <Modal
-              className="modalStyleClass2"
+              className="modalStyleClass2 mg-app-content"
               width={800}
               bodyStyle={{
                 background: "none",

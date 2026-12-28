@@ -1,0 +1,92 @@
+/* Calculator-only layout and interaction styles. */
+.cao-refined.caoMainDiv {
+  background: #91dbc6;
+  border-radius: 16px;
+  padding: 24px;
+  min-height: calc(100vh - 120px);
+  border-top: 5px solid #91dbc6;
+}
+.cao-refined .coaInnerf8fafcDiv {
+  height: auto;
+  padding: 0;
+  background: transparent;
+}
+.cao-page-heading { margin-bottom: 24px; }
+.cao-page-heading h1 { margin: 0 0 6px; color: #1e293b; font-size: 24px; font-weight: 600; line-height: 1.4; }
+.cao-page-heading p { margin: 0; color: #64748b; font-size: 14px; line-height: 1.6; }
+.cao-refined .coaSubjectDiv {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 24px;
+  align-items: start;
+  min-height: 0;
+  padding: 0;
+  background: transparent;
+}
+.cao-subject-panel {
+  min-width: 0;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+}
+.cao-panel-heading { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 20px; border-bottom: 1px solid #e2e8f0; }
+.cao-panel-heading h2 { margin: 0; font-size: 16px; font-weight: 600; color: #1e293b; }
+.cao-panel-heading span { color: #64748b; font-size: 12px; }
+.cao-refined .coaPointsWidth { width: 100%; min-width: 0; position: sticky; top: 20px; }
+.cao-refined .coaPointsCard { padding: 20px; border: 1px solid #e2e8f0; border-radius: 14px; background: #fff; box-shadow: 0 4px 20px rgba(15,23,42,.04); }
+.cao-refined .coaPointsPanelBackground { background: #fff; }
+.cao-summary-title { font-size: 17px; font-weight: 600; color: #1e293b; margin-bottom: 8px; }
+.cao-refined .coaPointTextMain { padding-block: 14px; color: #334155; font-size: 16px; }
+.cao-refined .coaPointTextStyle { color: #64748b; font-size: 14px; }
+.cao-refined .circularBarMainDiv { border: 0; box-shadow: none; background: transparent; margin: 8px 0 16px; }
+.cao-refined .ant-table { width: 100%; background: #fff; }
+.cao-refined .ant-table-thead > tr > th { background: #f8fafc; color: #475569; font-size: 13px; font-weight: 600; padding: 14px 20px; }
+.cao-refined .ant-table-tbody > tr > td { padding: 16px 20px; border-bottom: 1px solid #edf2f7; }
+.cao-refined .ant-table-tbody > tr.backgroundF4F6F8 { background: #fff; }
+.cao-refined .ant-table-tbody > tr:hover > td { background: #f8fafc; }
+.cao-refined .selectFieldStyle { width: 100%; min-width: 0; padding: 0; border: 0; background: transparent; box-shadow: none; }
+.cao-refined .cao-combined-grade .ant-select { min-width: 0; }
+.cao-refined .ant-select.ant-select-single:not(.ant-select-customize-input) .ant-select-selector {
+  height: 50px; border: 1px solid #cbd5e1; border-radius: 10px; padding: 0 14px; background: #fff; box-shadow: none; font-size: 14px; text-align: left;
+}
+.cao-refined .ant-select.ant-select-single.ant-select-focused:not(.ant-select-disabled):not(.ant-select-customize-input) .ant-select-selector { border-color: #1476b7; box-shadow: 0 0 0 3px rgba(20,118,183,.12); }
+.cao-refined .ant-select.ant-select-disabled .ant-select-selector { background: #f8fafc; }
+.cao-refined .addSubjectContainer { width: 100%; padding: 16px 20px; justify-content: flex-start; }
+.cao-refined .ant-btn.addSubjectButton,
+.cao-refined .ant-btn.addSubjectButton:hover,
+.cao-refined .ant-btn.addSubjectButton:focus,
+.cao-refined .ant-btn.addSubjectButton:active {
+  height: 44px; width: auto; padding-inline: 18px; margin: 0; border: 1px solid #1476b7; border-radius: 9px; background: #fff; color: #1476b7; font-weight: 600; box-shadow: none;
+}
+.cao-refined .ant-btn.addSubjectButton:hover { background: #edf6fc; }
+.cao-refined .ant-btn.addSubjectButton:focus-visible { outline: 3px solid rgba(20,118,183,.25); outline-offset: 3px; }
+.cao-summary-actions { display: flex; gap: 10px; margin-top: 12px; }
+.cao-refined .cao-summary-actions .ant-btn { flex: 1; min-width: 0; width: auto; height: 44px; margin: 0; border-radius: 9px; font-size: 14px; padding-inline: 12px; box-shadow: none; }
+.cao-refined .cao-summary-actions .ant-btn.clearAllButton,
+.cao-refined .cao-summary-actions .ant-btn.clearAllButton:hover,
+.cao-refined .cao-summary-actions .ant-btn.clearAllButton:focus,
+.cao-refined .cao-summary-actions .ant-btn.clearAllButton:active { background: #fff; border: 1px solid #cbd5e1; color: #475569; }
+.cao-refined .cao-summary-actions .ant-btn.calculateButton,
+.cao-refined .cao-summary-actions .ant-btn.calculateButton:hover,
+.cao-refined .cao-summary-actions .ant-btn.calculateButton:focus,
+.cao-refined .cao-summary-actions .ant-btn.calculateButton:active { background: #1476b7; border: 1px solid #1476b7; color: #fff; }
+.cao-refined .cao-summary-actions .ant-btn.calculateButton:hover { background: #105f93; }
+.cao-refined .cao-summary-actions .ant-btn:focus-visible { outline: 3px solid rgba(20,118,183,.25); outline-offset: 3px; }
+@media (max-width: 1100px) {
+  .cao-refined .coaSubjectDiv { grid-template-columns: minmax(0, 1fr); }
+  .cao-refined .coaPointsWidth { position: static; }
+}
+@media (max-width: 748px) {
+  .cao-refined.caoMainDiv { padding: 16px; border-radius: 12px; }
+  .cao-page-heading h1 { font-size: 20px; }
+  .cao-refined .coaSubjectDiv { display: flex; flex-direction: column; gap: 20px; }
+  .cao-refined .coaSubjectWidth { order: 0; width: 100%; padding-top: 0 !important; }
+  .cao-refined .coaPointsWidth { order: 1; }
+  .cao-refined .mobileTable { width: 100%; }
+  .cao-refined .mobileTableRow { margin-bottom: 12px; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; background: #fff; }
+  .cao-refined .mobileTableHeader { margin: 0; padding: 12px 16px; background: #f8fafc; font-size: 14px; color: #334155; }
+  .cao-refined .mobileTableCell { padding-inline: 16px; }
+}
+
+.cao-refined .selectFieldStyle.ant-select.ant-select-single { width: 100% !important; }

@@ -1,3 +1,4 @@
+import AppTypography from "../commonComponents/AppTypography";
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import AdvancedTable from "./advanceSearch";
@@ -188,7 +189,8 @@ const ConselorDashboard = () => {
     <>
       <Navbar />
 
-      <main className="lg:col-span-10 mt-8 lg:mt-0 px-4 lg:px-32 m-auto w-full">
+      <AppTypography>
+      <main className="mg-app-content lg:col-span-10 mt-8 lg:mt-0 px-4 lg:px-32 m-auto w-full">
         {isFreeTrial && (
           <div
             className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-md bg-[#FFF8D6] px-4 py-3"
@@ -253,6 +255,7 @@ const ConselorDashboard = () => {
           )}
         </div>
       </main>
+      </AppTypography>
     </>
   );
 };

@@ -802,7 +802,7 @@ const MyChoices = () => {
                     </Col>
                   </Row>
 
-                  <Row className="p-1 bg-none" style={backgroundStyle}>
+                  <Row className="p-1 bg-none mg-document-typography" style={backgroundStyle}>
                     <Col span={24}>
                       <div
                         ref={contentRef}

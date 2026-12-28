@@ -737,3 +737,42 @@ button.ant-btn.css-ed5zg0.ant-btn-primary.calculateButton {
     height: 1900px !important;
   }
 }
+
+/* Combined level/grade control, shared by desktop and mobile. */
+.cao-combined-grade {
+  width: 100%;
+  min-width: 0;
+  text-align: left;
+}
+
+.cao-combined-grade .ant-select {
+  width: 100%;
+  min-width: 180px;
+}
+
+.cao-combined-grade .ant-select.ant-select-single:not(.ant-select-customize-input) .ant-select-selector {
+  min-height: 50px;
+  padding: 0 16px;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  background: #fff;
+  color: #263238;
+  font-size: 14px;
+}
+
+.cao-combined-grade .ant-select.ant-select-single.ant-select-focused:not(.ant-select-disabled):not(.ant-select-customize-input) .ant-select-selector {
+  border-color: #1476b7;
+  box-shadow: 0 0 0 3px rgba(20, 118, 183, 0.12);
+}
+
+.cao-combined-grade-menu .ant-select-item-group {
+  color: #1476b7;
+  font-weight: 600;
+}
+
+.cao-grade-error {
+  margin-top: 6px;
+  color: #b42318;
+  font-size: 12px;
+  white-space: normal;
+}

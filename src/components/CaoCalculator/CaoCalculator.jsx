@@ -6,10 +6,13 @@ import { buildStyles, CircularProgressbarWithChildren } from "react-circular-pro
 import { MyCareerGuidanceButton } from "../commonComponents"
 import "react-circular-progressbar/dist/styles.css"
 import "./CaoCalculator.css"
+import "./CalculatorLayout.css"
 import { Spin } from "antd"
 import { deleteApiWithAuth, getApiWithAuth, postApiWithAuth } from "../../utils/api"
 import { API_URL } from "../../utils/constants"
 import { PlusOutlined, DeleteOutlined, LoadingOutlined } from "@ant-design/icons"
+
+import CombinedGradeSelect from "./CombinedGradeSelect"
 
 const { Option } = Select
 
@@ -20,21 +23,17 @@ const CAOCalculator = ({ closePopup }) => {
   const [secondDropdownValue, setSecondDropdownValue] = useState("")
   const [thirdDropdownValue, setThirdDropdownValue] = useState("")
   const [loadingFirst, setLoadingFirst] = useState(false)
-  const [loadingThird, setLoadingThird] = useState(false)
   const [loadingSub, setLoadingSub] = useState(false)
   const [loading, setLoading] = useState(false)
   const [data, setData] = useState([])
   const [gradeId, setGradeId] = useState([])
   const [gradeIdApi, setGradeIdApi] = useState([])
   const [gradeId1, setGradeId1] = useState([{}, {}])
-  const [grades, setGrades] = useState([])
   const [subjects, setSubjects] = useState("")
   const [level, setLevel] = useState("")
   const [grade, setGrade] = useState("")
-  const [thirdDropdownOptions, setThirdDropdownOptions] = useState([])
   const [tableKey, setTableKey] = useState(0)
   const [btnDisabled, setBtnDisabled] = useState(true)
-  const [currentState, setCurrectState] = useState(-1)
   const [selectedSubjects, setSelectedSubjects] = useState({})
   const [subjectErrors, setSubjectErrors] = useState({})
   const [availableSubjects, setAvailableSubjects] = useState([])
@@ -143,25 +142,6 @@ const CAOCalculator = ({ closePopup }) => {
     }
   }, [firstDropdownValue, secondDropdownValue])
 
-  const handleThridDropDownApi = async (index) => {
-    setLoadingThird(true)
-    setCurrectState(index)
-    setThirdDropdownOptions([])
-    const encodedLevel = encodeURIComponent(tableData[index].name)
-    const response = await getApiWithAuth(
-      `calculator/check-level-grade/?level=${tableData[index].level}&subject=${encodedLevel}`,
-    )
-    if (response?.data?.status === 200) {
-      setLoadingThird(false)
-      setCurrectState(-1)
-      setGrades(response.data.data)
-      if (response?.data?.data.length > 0) {
-        const options = response?.data?.data?.map((e) => ({ value: e.grade }))
-        setThirdDropdownOptions(options)
-      }
-    }
-  }
-
   const handleFirstDropdownChange = (value, record) => {
     const isDuplicate = tableData.some((item) => item.name === value)
 
@@ -209,55 +189,30 @@ const CAOCalculator = ({ closePopup }) => {
     })
   }
 
-  const handleSecondDropdownChange = (value, record) => {
-    const tempData = tableData?.map((item, index) => {
-      if (item?.No == record?.No) {
-        return {
-          ...item,
-          level: value,
-          grades: null,
-        }
-      } else {
-        return item
-      }
-    })
-    setTableData(tempData)
-    setGradeId((prevState) => {
-      const newArray = [...prevState]
-      newArray[record.No] = null
-      return newArray
-    })
-  }
-
-  const handle = (value, record) => {
-    const tempData = tableData?.map((item, index) => {
-      if (item?.No === record?.No) {
-        return {
-          ...item,
-          grades: value,
-        }
-      } else {
-        return item
-      }
-    })
-
-    setTableData(tempData)
-    const gradeid = grades?.filter((item) => item?.grade === value)
-    const newGradeId = { grade: gradeid[0]?.pk }
-
-    setGradeId((prevState) => {
-      const newArray = [...prevState]
-
-      newArray[record.No] = newGradeId
-
-      return newArray
-    })
-  }
+  const renderCombinedGrade = (record) => (
+    <CombinedGradeSelect
+      subject={record.name}
+      levels={data.find((subject) => subject.name === record.name)?.level}
+      level={record.level}
+      grade={record.grades}
+      disabled={loadingSub}
+      onChange={(option) => {
+        setTableData((previous) => previous.map((row) => row.No === record.No
+          ? { ...row, level: option.level, grades: option.grade } : row))
+        setGradeId((previous) => {
+          const next = [...previous]
+          next[record.No] = { grade: option.pk }
+          return next
+        })
+      }}
+    />
+  )
 
   const isDeleteButtonDisabled = dataLength < 6
   const columns = [
     {
       title: "Subject",
+      width: "48%",
       dataIndex: "name",
       align: "center",
       render: (_, record) => (
@@ -285,57 +240,15 @@ const CAOCalculator = ({ closePopup }) => {
       ),
     },
     {
-      title: "Level",
-      dataIndex: "name",
+      title: "Expected Grade",
+      width: "42%",
+      key: "combinedGrade",
       align: "center",
-      render: (_, record) => {
-        return (
-          <>
-            <Select
-              placeholder={loadingSub ? <Spin size="small" /> : "Select Level"}
-              value={tableData[record?.No]?.level}
-              onChange={(e) => handleSecondDropdownChange(e, record)}
-              className="selectFieldStyle"
-              key={record}
-            >
-              {tableData[record?.No]?.name &&
-                data
-                  .find((item) => item.name == tableData[record?.No]?.name)
-                  ?.level?.map((level) => (
-                    <Option key={level?.level__id} value={level?.level__subjectlevel}>
-                      {level?.level__subjectlevel}
-                    </Option>
-                  ))}
-            </Select>
-          </>
-        )
-      },
-    },
-    {
-      title: "Expected Grades",
-      dataIndex: "name",
-      align: "center",
-      render: (_, record) => (
-        <Select
-          key={record}
-          placeholder={loadingSub ? <Spin size="small" /> : "Select Grade"}
-          value={tableData[record?.No]?.grades}
-          onChange={(value) => handle(value, record)}
-          onClick={() => handleThridDropDownApi(record.No)}
-          className="selectFieldStyle"
-          loading={record?.No === currentState}
-        >
-          {tableData[record?.No]?.level &&
-            thirdDropdownOptions.map((option) => (
-              <Option key={option.id} value={option.value}>
-                {option.label}
-              </Option>
-            ))}
-        </Select>
-      ),
+      render: (_, record) => renderCombinedGrade(tableData[record.No]),
     },
     {
       title: "Action",
+      width: 72,
       key: "action",
       render: (text, record) => (
         <Space size="middle">
@@ -646,13 +559,17 @@ const CAOCalculator = ({ closePopup }) => {
   }
 
   return (
-    <div className="caoMainDiv" style={{ backgroundColor: "#91DBC6" }}>
-      <div className="coaInnerf8fafcDiv bg-[#91DBC6]">
-        <div className="welcomeHaddingText bg-[#91DBC6] !text-white">My CAO Points: </div>
+    <div className="caoMainDiv cao-refined">
+      <div className="coaInnerf8fafcDiv">
+        <header className="cao-page-heading">
+          <h1>My CAO Points Calculator</h1>
+          <p>Select your subjects and expected grades, then calculate your points.</p>
+        </header>
 
         {screenSize.width > "748" ? (
-          <div className="coaSubjectDiv p-3 bg-[#91DBC6]">
-            <div style={{ display: "flex", flexDirection: "column" }}>
+          <div className="coaSubjectDiv">
+            <section className="cao-subject-panel">
+              <div className="cao-panel-heading"><h2>Your subjects</h2><span>Level and grade in one selection</span></div>
               <Table
                 dataSource={tableData}
                 columns={columns}
@@ -671,13 +588,13 @@ const CAOCalculator = ({ closePopup }) => {
                   icon={<PlusOutlined />}
                 />
               </div>
-            </div>
+            </section>
             <div className="coaPointsWidth">
               <div className="coaPointsCard">
                 <div className="coaPointsPanelBackground">
                   <div style={{ padding: 10 }}>
                     <div>
-                      <div className="textStyle18">My CAO Points.</div>
+                      <div className="cao-summary-title">Points summary</div>
                       <div className="coaPointTextMain">
                         <div className="coaPointTextStyle">Points</div>
                         <div>{finalData.points ? finalData.points : 0}</div>
@@ -699,7 +616,7 @@ const CAOCalculator = ({ closePopup }) => {
                         <div className="circularBarMainDiv">
                           <div style={{ width: 130 }}>
                             <CircularProgressbarWithChildren
-                              value={finalData}
+                              value={finalData.total_points || 0}
                               minValue={0}
                               maxValue={1000}
                               styles={buildStyles({
@@ -725,7 +642,7 @@ const CAOCalculator = ({ closePopup }) => {
                     </div>
                   </div>
                 </div>
-                <div style={{ display: "flex", justifyContent: "space-evenly" }}>
+                <div className="cao-summary-actions">
                   <MyCareerGuidanceButton
                     label="Clear All"
                     className="clearAllButton"
@@ -746,7 +663,7 @@ const CAOCalculator = ({ closePopup }) => {
             </div>
           </div>
         ) : (
-          <div className="coaSubjectDiv p-3">
+          <div className="coaSubjectDiv">
             <div className="coaPointsWidth">
               <div className="coaPointsCard">
                 <div className="coaPointsPanelBackground">
@@ -792,7 +709,7 @@ const CAOCalculator = ({ closePopup }) => {
                         <div className="circularBarMainDiv">
                           <div style={{ width: 130 }}>
                             <CircularProgressbarWithChildren
-                              value={finalData}
+                              value={finalData.total_points || 0}
                               minValue={0}
                               maxValue={1000}
                               styles={buildStyles({
@@ -818,8 +735,7 @@ const CAOCalculator = ({ closePopup }) => {
                     </div>
                   </div>
                 </div>
-                <div>
-                  <div style={{ display: "flex", justifyContent: "center" }}>
+                <div className="cao-summary-actions">
                     <MyCareerGuidanceButton
                       label="Clear All"
                       className="clearAllButton"
@@ -827,8 +743,7 @@ const CAOCalculator = ({ closePopup }) => {
                       htmlType="button"
                       onClick={clearAllData}
                     />
-                  </div>
-                  <div style={{ display: "flex", justifyContent: "center" }}>
+
                     <MyCareerGuidanceButton
                       label="Calculate"
                       className="calculateButton"
@@ -837,7 +752,6 @@ const CAOCalculator = ({ closePopup }) => {
                       onClick={calCulateData}
                       loading={loading}
                     />
-                  </div>
                 </div>
               </div>
             </div>
@@ -884,36 +798,7 @@ const CAOCalculator = ({ closePopup }) => {
                           )}
                         </div>
                         <div className="mobileTableCell my-3">
-                          <Select
-                            placeholder="Select Level"
-                            value={item?.level}
-                            onChange={(value) => handleSecondDropdownChange(value, item)}
-                            className="selectFieldStyle"
-                          >
-                            {data
-                              .find((subject) => subject?.name === item?.name)
-                              ?.level?.map((level) => (
-                                <Option key={level?.level__id} value={level?.level__subjectlevel}>
-                                  {level?.level__subjectlevel}
-                                </Option>
-                              ))}
-                          </Select>
-                        </div>
-                        <div className="mobileTableCell my-3">
-                          <Select
-                            placeholder="Select Grade"
-                            value={item?.grades}
-                            onChange={(value) => handle(value, item)}
-                            onClick={() => handleThridDropDownApi(index)}
-                            className="selectFieldStyle"
-                            loading={index === currentState}
-                          >
-                            {thirdDropdownOptions.map((option) => (
-                              <Option key={option.id} value={option.value}>
-                                {option?.label}
-                              </Option>
-                            ))}
-                          </Select>
+                          {renderCombinedGrade(item)}
                         </div>
                         <div>
                           {deletingRowNo === item.No ? (

@@ -1,0 +1,70 @@
+/* Content typography only. Navigation and exported documents are excluded. */
+.mg-app-content {
+  font-family: "Poppins", sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+.mg-app-content :where(h1, h2, h3, h4, h5, h6, p, span, div, label, a, li, td, th, input, textarea, select, option, button):not(.mg-document-typography, .mg-document-typography *) {
+  font-family: "Poppins", sans-serif !important;
+}
+
+.mg-app-content :where(p, label, td, li):not(.mg-document-typography, .mg-document-typography *) {
+  line-height: 1.6;
+}
+
+.mg-app-content :where(button, input, textarea, select, .ant-select, .ant-select-selection-item, .ant-select-selection-placeholder):not(.mg-document-typography, .mg-document-typography *) {
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.mg-app-content :where(button, .ant-btn):not(.mg-document-typography, .mg-document-typography *) {
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.mg-app-content :where(th, .ant-table-thead > tr > th):not(.mg-document-typography, .mg-document-typography *) {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.mg-app-content :where(h1, h2, h3, h4, h5, h6):not(.mg-document-typography, .mg-document-typography *) {
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.015em;
+}
+
+.mg-app-content .welcomeHaddingText:not(.mg-document-typography, .mg-document-typography *) {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.mg-app-content .textStyle18:not(.mg-document-typography, .mg-document-typography *) {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.mg-app-content .textStyle16:not(.mg-document-typography, .mg-document-typography *) {
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* Logout is deliberately separate from the approved menu typography. */
+.mg-logout-type,
+.mg-logout-type span {
+  font-family: "Poppins", sans-serif !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  line-height: 1.5;
+  letter-spacing: 0;
+}
+
+@media (max-width: 650px) {
+  .mg-app-content .welcomeHaddingText:not(.mg-document-typography, .mg-document-typography *) {
+    font-size: 20px;
+  }
+}

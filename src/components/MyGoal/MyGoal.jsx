@@ -451,7 +451,7 @@ const MyGoal = () => {
           </section>
 
           <div style={{ display: "none" }}>
-            <div ref={reportTemplateRef} style={{ display: "contents" }}>
+            <div className="mg-document-typography" ref={reportTemplateRef} style={{ display: "contents" }}>
               <DownloadPage
                 realistic={relevant}
                 countdown3={timeBound}
