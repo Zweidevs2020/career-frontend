@@ -14,7 +14,7 @@ export function combinedGradeLabel(level, grade) {
   return label
 }
 
-export default function CombinedGradeSelect({ subject, levels, level, grade, onChange, disabled }) {
+export default function CombinedGradeSelect({ subject, levels, level, grade, onChange, disabled, selectedId, label = "Target grade and level", placeholder = "Select target grade" }) {
   const [groups, setGroups] = useState([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(false)
@@ -39,11 +39,11 @@ export default function CombinedGradeSelect({ subject, levels, level, grade, onC
     return () => { active = false }
   }, [subject, levels, attempt])
   const options = groups.flatMap((group) => group.options)
-  const selected = options.find((item) => item.level === level && String(item.grade) === String(grade))
+  const selected = options.find((item) => selectedId != null ? String(item.pk) === String(selectedId) : item.level === level && String(item.grade) === String(grade))
   const value = selected ? { value: selected.value, label: selected.label } : grade != null ? { value: "saved", label: combinedGradeLabel(level, grade) } : undefined
   return <div className="cao-combined-grade">
-    <Select aria-label="Expected grade and level" labelInValue value={value} options={groups}
-      placeholder={subject ? "Select expected grade" : "Select a subject first"}
+    <Select aria-label={label} labelInValue value={value} options={groups}
+      placeholder={subject ? placeholder : "Select a subject first"}
       disabled={disabled || !subject || loading || error || !options.length} loading={loading}
       showSearch optionFilterProp="label" popupClassName="cao-combined-grade-menu"
       onChange={(choice) => { const option = options.find((item) => item.value === choice.value); if (option) onChange(option) }} />

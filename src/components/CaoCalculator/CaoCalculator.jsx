@@ -13,10 +13,12 @@ import { API_URL } from "../../utils/constants"
 import { PlusOutlined, DeleteOutlined, LoadingOutlined } from "@ant-design/icons"
 
 import CombinedGradeSelect from "./CombinedGradeSelect"
+import PointsTracking from "./PointsTracking/PointsTracking"
 
 const { Option } = Select
 
 const CAOCalculator = ({ closePopup }) => {
+  const [trackingRevision, setTrackingRevision] = useState(0)
   const refDiv = useRef()
   const [countFields, setCountFields] = useState(0)
   const [firstDropdownValue, setFirstDropdownValue] = useState("")
@@ -240,7 +242,7 @@ const CAOCalculator = ({ closePopup }) => {
       ),
     },
     {
-      title: "Expected Grade",
+      title: "Target Grades",
       width: "42%",
       key: "combinedGrade",
       align: "center",
@@ -403,6 +405,7 @@ const CAOCalculator = ({ closePopup }) => {
         },
       ])
     }
+    setTrackingRevision((value) => value + 1)
   }
 
   const calCulateData = async (updatedGrades) => {
@@ -555,6 +558,7 @@ const CAOCalculator = ({ closePopup }) => {
       setCountFields(combinedData.length)
       setTableData(combinedData)
       setLoadingSub(false)
+      setTrackingRevision((value) => value + 1)
     }
   }
 
@@ -563,13 +567,13 @@ const CAOCalculator = ({ closePopup }) => {
       <div className="coaInnerf8fafcDiv">
         <header className="cao-page-heading">
           <h1>My CAO Points Calculator</h1>
-          <p>Select your subjects and expected grades, then calculate your points.</p>
+          <p>Set your target grades, then track your exam results against them.</p>
         </header>
 
         {screenSize.width > "748" ? (
           <div className="coaSubjectDiv">
             <section className="cao-subject-panel">
-              <div className="cao-panel-heading"><h2>Your subjects</h2><span>Level and grade in one selection</span></div>
+              <div className="cao-panel-heading"><h2>Target subjects</h2><span>Level and grade in one selection</span></div>
               <Table
                 dataSource={tableData}
                 columns={columns}
@@ -594,7 +598,7 @@ const CAOCalculator = ({ closePopup }) => {
                 <div className="coaPointsPanelBackground">
                   <div style={{ padding: 10 }}>
                     <div>
-                      <div className="cao-summary-title">Points summary</div>
+                      <div className="cao-summary-title">Target points</div>
                       <div className="coaPointTextMain">
                         <div className="coaPointTextStyle">Points</div>
                         <div>{finalData.points ? finalData.points : 0}</div>
@@ -837,6 +841,7 @@ const CAOCalculator = ({ closePopup }) => {
             </div>
           </div>
         )}
+        <PointsTracking subjects={data} refreshKey={trackingRevision} />
       </div>
     </div>
   )
