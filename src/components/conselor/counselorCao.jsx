@@ -11,12 +11,14 @@ import {
 } from "react-circular-progressbar";
 import "react-circular-progressbar/dist/styles.css";
 
+import PointsTracking from "../CaoCalculator/PointsTracking/PointsTracking";
+
 const CounselorCao = () => {
   const { id } = useParams();
   const [columns] = useState([
     { key: "subject", label: "Subject" },
     { key: "level", label: "Level" },
-    { key: "grade", label: "Grade" },
+    { key: "grade", label: "Target Grade" },
     { key: "point", label: "Points" },
     { key: "total_points", label: "Total Points" },
   ]);
@@ -133,6 +135,7 @@ const CounselorCao = () => {
           ""
         )}
       </div>
+      <PointsTracking key={id} studentId={id} />
     </div>
   );
 };
