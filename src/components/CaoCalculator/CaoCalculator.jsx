@@ -19,6 +19,7 @@ const { Option } = Select
 
 const CAOCalculator = ({ closePopup }) => {
   const [trackingRevision, setTrackingRevision] = useState(0)
+  const [targetsDirty, setTargetsDirty] = useState(false)
   const refDiv = useRef()
   const [countFields, setCountFields] = useState(0)
   const [firstDropdownValue, setFirstDropdownValue] = useState("")
@@ -145,6 +146,7 @@ const CAOCalculator = ({ closePopup }) => {
   }, [firstDropdownValue, secondDropdownValue])
 
   const handleFirstDropdownChange = (value, record) => {
+    setTargetsDirty(true)
     const isDuplicate = tableData.some((item) => item.name === value)
 
     if (isDuplicate) {
@@ -199,6 +201,7 @@ const CAOCalculator = ({ closePopup }) => {
       grade={record.grades}
       disabled={loadingSub}
       onChange={(option) => {
+        setTargetsDirty(true)
         setTableData((previous) => previous.map((row) => row.No === record.No
           ? { ...row, level: option.level, grades: option.grade } : row))
         setGradeId((previous) => {
@@ -316,6 +319,7 @@ const CAOCalculator = ({ closePopup }) => {
         const response = await postApiWithAuth(`calculator/remove-subject-grade/`, body)
 
         if (response?.data?.status === 200) {
+          setTargetsDirty(false)
           await getCurrectSelectedValues()
           await getFiltersData()
         }
@@ -352,6 +356,7 @@ const CAOCalculator = ({ closePopup }) => {
       const response = await deleteApiWithAuth(`calculator/user-points/delete/${response1?.data?.data[0]?.id}/`)
 
       if (response?.data?.status === 204) {
+        setTargetsDirty(false)
         setFinalData({
           points: 0,
           bonus_points: 0,
@@ -361,6 +366,8 @@ const CAOCalculator = ({ closePopup }) => {
         getCurrectSelectedValues()
       }
     } else {
+      setTargetsDirty(false)
+      setGradeId([])
       setFinalData({
         points: 0,
         bonus_points: 0,
@@ -419,6 +426,7 @@ const CAOCalculator = ({ closePopup }) => {
       const responseBody = getResponseBody(response)
 
       if (responseBody?.success) {
+        setTargetsDirty(false)
         setFinalData(responseBody.data)
         // getCurrectSelectedValues()
         getFiltersData()
@@ -562,15 +570,8 @@ const CAOCalculator = ({ closePopup }) => {
     }
   }
 
-  return (
-    <div className="caoMainDiv cao-refined">
-      <div className="coaInnerf8fafcDiv">
-        <header className="cao-page-heading">
-          <h1>My CAO Points Calculator</h1>
-          <p>Set your target grades, then track your exam results against them.</p>
-        </header>
-
-        {screenSize.width > "748" ? (
+  const targetContent = (
+    screenSize.width > "748" ? (
           <div className="coaSubjectDiv">
             <section className="cao-subject-panel">
               <div className="cao-panel-heading"><h2>Target subjects</h2><span>Level and grade in one selection</span></div>
@@ -840,8 +841,20 @@ const CAOCalculator = ({ closePopup }) => {
               </div>
             </div>
           </div>
-        )}
-        <PointsTracking subjects={data} refreshKey={trackingRevision} />
+        )
+  )
+
+  return (
+    <div className="caoMainDiv cao-refined">
+      <div className="coaInnerf8fafcDiv">
+        <header className="cao-page-heading">
+          <h1>My CAO Points Calculator</h1>
+          <p>Choose target grades or an exam period to manage your points in one place.</p>
+        </header>
+
+        <PointsTracking subjects={data} refreshKey={trackingRevision}
+          targetContent={targetContent} targetBusy={loading || loadingFirst || loadingSub || deletingRowNo !== null}
+          targetDirty={targetsDirty} />
       </div>
     </div>
   )
