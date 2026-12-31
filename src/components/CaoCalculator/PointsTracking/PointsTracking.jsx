@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react"
 import { Alert, Button, Modal, Select, Spin } from "antd"
-import { AimOutlined, LineChartOutlined, PlusOutlined, SwapOutlined, TrophyOutlined } from "@ant-design/icons"
+import { AimOutlined, PlusOutlined, SwapOutlined, TrophyOutlined } from "@ant-design/icons"
 import CombinedGradeSelect from "../CombinedGradeSelect"
 import { loadPointsTracking, savePointsTracking, trackingError } from "./pointsTrackingApi"
 import "./PointsTracking.css"
@@ -13,10 +13,11 @@ export const createActualRows = (period) => period.subjects.map((row) => ({
 }))
 const gradeText = (grade) => grade ? <span className="cao-tracker-grade"><b>{grade.grade}</b><small>{grade.level}</small></span> : <span className="cao-tracker-missing">—</span>
 
-export default function PointsTracking({ studentId, subjects = [], refreshKey = 0 }) {
+export default function PointsTracking({ studentId, subjects = [], refreshKey = 0, targetContent, targetBusy = false, targetDirty = false }) {
   const readOnly = studentId != null
+  const unified = targetContent != null
   const [tracker, setTracker] = useState(null)
-  const [periodId, setPeriodId] = useState("")
+  const [periodId, setPeriodId] = useState(unified ? "targets" : "")
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState("")
@@ -37,11 +38,12 @@ export default function PointsTracking({ studentId, subjects = [], refreshKey = 
     loadPointsTracking(studentId).then((data) => {
       if (!active || version !== request.current) return
       setTracker(data)
-      setPeriodId((previous) => data.periods.some((item) => item.period === previous) ? previous : data.periods[0].period)
+      setPeriodId((previous) => (unified && previous === "targets") || data.periods.some((item) => item.period === previous) ? previous : unified ? "targets" : data.periods[0].period)
     }).catch((failure) => { if (active && version === request.current) setError(trackingError(failure)) })
       .finally(() => { if (active && version === request.current) setLoading(false) })
     return () => { active = false }
-  }, [studentId, refreshKey, retry])
+  }, [studentId, refreshKey, retry, unified])
+  const targetMode = unified && periodId === "targets"
   const period = tracker?.periods.find((item) => item.period === periodId)
   const save = async (actualRows) => {
     const version = ++request.current
@@ -71,18 +73,26 @@ export default function PointsTracking({ studentId, subjects = [], refreshKey = 
     okButtonProps: { danger: true, style: { backgroundColor: "#b42318", borderColor: "#b42318", color: "#fff" } }, onOk: () => save([]),
   })
   return <section className="cao-tracker" aria-label="CAO points tracking" aria-busy={loading || saving}>
-    <header className="cao-tracker-heading"><div className="cao-tracker-title-block"><span className="cao-tracker-title-icon" aria-hidden="true"><LineChartOutlined /></span><div><span className="cao-tracker-eyebrow">YOUR PROGRESS</span><h2>Points tracking</h2><p>Compare exam results with your current target grades.</p>
-      {!readOnly && <p>Targets apply to all four periods. Use Calculate above to save target changes.</p>}</div></div>
-      <Button onClick={() => setRetry((value) => value + 1)} disabled={editing || saving || loading}>Refresh</Button>
+    <header className="cao-tracker-heading"><div className="cao-tracker-title-block"><div><span className="cao-tracker-eyebrow">{unified ? "YOUR POINTS WORKSPACE" : "YOUR PROGRESS"}</span><h2>{unified ? "Targets & exam results" : "Points tracking"}</h2>
+      <p>{targetMode ? (readOnly ? "View the student's current target grades." : "Set target grades here. They apply to every exam period.") : "Compare exam results with your current target grades."}</p>
+      {!unified && !readOnly && <p>Targets apply to all four periods. Use Calculate above to save target changes.</p>}</div></div>
+      <div className="cao-tracker-header-actions">
+        {unified && <label className="cao-tracker-mode"><span>View</span><Select aria-label="Calculator view" value={periodId}
+          disabled={editing || saving || targetBusy || loading} loading={loading}
+          options={[{ value: "targets", label: "Set Target Points" }, ...(tracker?.periods || []).map((item) => ({ value: item.period, label: item.label }))]}
+          onChange={(value) => { setPeriodId(value); setNotice(""); setError("") }} /></label>}
+        <Button onClick={() => setRetry((value) => value + 1)} disabled={editing || saving || loading || targetBusy}>Refresh</Button>
+      </div>
     </header>
+    {unified && targetDirty && <p className="cao-tracker-draft" role="status">{targetMode ? "Unsaved target changes — use Calculate to save them for all exam periods." : "Comparisons use your last saved targets. Your unsaved edits are kept: return to Set Target Points and Calculate to save them."}</p>}
     {error && <Alert type="error" showIcon message={error} action={!editing && <Button onClick={() => setRetry((value) => value + 1)} disabled={loading}>Retry</Button>} />}
     {notice && <p className="cao-tracker-notice" role="status">{notice}</p>}
-    {!period ? (loading ? <div className="cao-tracker-loading"><Spin /><span>Loading points tracking…</span></div> : null) : <div className="cao-tracker-workspace">
-      <aside className="cao-tracker-overview">
-      <label className="cao-tracker-period"><span>Exam period</span>
+    {targetMode ? <div className="cao-unified-target">{targetContent}</div> : !period ? (loading ? <div className="cao-tracker-loading"><Spin /><span>Loading points tracking…</span></div> : null) : <div className="cao-tracker-workspace">
+      <aside className={`cao-tracker-overview ${unified ? "cao-tracker-overview-unified" : ""}`}>
+      {!unified && <label className="cao-tracker-period"><span>Exam period</span>
         <Select aria-label="Exam period" value={periodId} disabled={editing || saving || loading} options={tracker.periods.map((item) => ({ value: item.period, label: item.label }))}
           onChange={(value) => { setPeriodId(value); setNotice(""); setError("") }} />
-      </label>
+      </label>}
       <div className="cao-tracker-totals">
         <div><span className="cao-tracker-metric-icon" aria-hidden="true"><AimOutlined /></span><span>Target points</span><strong>{displayPoints(tracker.target_points)}</strong></div>
         <div className="cao-tracker-achieved"><span className="cao-tracker-metric-icon" aria-hidden="true"><TrophyOutlined /></span><span>Achieved points {period.is_partial && <small>Partial</small>}</span><strong>{displayPoints(period.achieved_points)}</strong></div>
@@ -111,7 +121,7 @@ export default function PointsTracking({ studentId, subjects = [], refreshKey = 
       </div> : <>
         <div className="cao-tracker-table-wrap"><table><thead><tr><th>Subject</th><th>Target</th><th>Actual</th><th>Progress</th></tr></thead>
           <tbody>{period.subjects.map((row) => <tr key={row.subject_id}><td data-label="Subject">{row.subject}</td><td data-label="Target">{gradeText(row.target)}</td><td data-label="Actual">{gradeText(row.actual)}</td><td data-label="Progress"><span className={`cao-tracker-progress cao-tracker-${row.progress}`}>{progressLabels[row.progress] || "Not entered"}</span></td></tr>)}</tbody>
-        </table>{!period.subjects.length && <p className="cao-tracker-help">No subjects yet. {readOnly ? "The student can add targets or enter exam results." : "Set your targets above or add actual exam results."}</p>}</div>
+        </table>{!period.subjects.length && <p className="cao-tracker-help">No subjects yet. {readOnly ? "The student can add targets or enter exam results." : "Choose Set Target Points to add targets, or enter actual exam results."}</p>}</div>
         {!readOnly && <div className="cao-tracker-view-actions"><Button danger disabled={saving || loading || !period.subjects.some((row) => row.actual)} onClick={clearPeriod}>Clear period</Button>
           <Button className="cao-tracker-primary" type="primary" disabled={loading || !subjects.length} onClick={() => { setRows(createActualRows(period)); setEditing(true); setNotice(""); setError("") }}>Enter / edit results</Button></div>}
       </>}

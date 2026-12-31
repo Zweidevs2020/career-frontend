@@ -102,3 +102,66 @@ test("cancelling an edit leaves saved results untouched", async () => {
   expect(screen.queryByText("Save results")).toBeNull()
   expect(screen.getByText("Met target")).toBeTruthy()
 })
+
+test("unified workspace has all five choices and only one visible table", async () => {
+  render(<PointsTracking subjects={subjects} targetContent={<table aria-label="Target editor"><tbody><tr><td>Target table</td></tr></tbody></table>} />)
+  const selector = screen.getByRole("combobox", { name: "Calculator view" })
+  await waitFor(() => expect(screen.getAllByRole("option")).toHaveLength(5))
+  expect(selector.value).toBe("targets")
+  expect(screen.getAllByRole("table")).toHaveLength(1)
+  expect(screen.getByText("Target table")).toBeTruthy()
+  fireEvent.change(selector, { target: { value: "fifth_year_christmas" } })
+  expect(screen.queryByText("Target table")).toBeNull()
+  expect(screen.getAllByRole("table")).toHaveLength(1)
+  expect(screen.getByText("Met target")).toBeTruthy()
+  expect(screen.queryByRole("combobox", { name: "Exam period" })).toBeNull()
+  fireEvent.change(selector, { target: { value: "targets" } })
+  expect(screen.getByText("Target table")).toBeTruthy()
+  expect(screen.getAllByRole("table")).toHaveLength(1)
+  expect(savePointsTracking).not.toHaveBeenCalled()
+})
+
+test("switching views preserves unsaved target values in the owning calculator", async () => {
+  const Harness = () => {
+    const [target, setTarget] = React.useState("H3")
+    return <PointsTracking targetDirty={target !== "H3"} targetContent={<input aria-label="Target grade draft" value={target} onChange={(event) => setTarget(event.target.value)} />} />
+  }
+  render(<Harness />)
+  await waitFor(() => expect(screen.getAllByRole("option")).toHaveLength(5))
+  fireEvent.change(screen.getByLabelText("Target grade draft"), { target: { value: "H1" } })
+  fireEvent.change(screen.getByRole("combobox", { name: "Calculator view" }), { target: { value: "mock_exams" } })
+  expect(screen.getByRole("status")).toHaveTextContent("last saved targets")
+  fireEvent.change(screen.getByRole("combobox", { name: "Calculator view" }), { target: { value: "targets" } })
+  expect(screen.getByLabelText("Target grade draft").value).toBe("H1")
+  expect(savePointsTracking).not.toHaveBeenCalled()
+})
+
+test("unified counsellor view remains read-only across all exam periods", async () => {
+  render(<PointsTracking studentId={20362} targetContent={<table><tbody><tr><td>Saved targets</td></tr></tbody></table>} />)
+  await waitFor(() => expect(screen.getAllByRole("option")).toHaveLength(5))
+  fireEvent.change(screen.getByRole("combobox", { name: "Calculator view" }), { target: { value: "fifth_year_christmas" } })
+  expect(screen.getAllByRole("table")).toHaveLength(1)
+  expect(screen.queryByText("Saved targets")).toBeNull()
+  expect(screen.queryByText("Enter / edit results")).toBeNull()
+  expect(screen.queryByText("Clear period")).toBeNull()
+  expect(loadPointsTracking).toHaveBeenCalledWith(20362)
+})
+
+test("target editing stays available if the tracking endpoint is unavailable", async () => {
+  loadPointsTracking.mockRejectedValueOnce(new Error("Tracking unavailable"))
+  render(<PointsTracking targetContent={<div>Target controls</div>} />)
+  expect(await screen.findByRole("alert")).toHaveTextContent("Tracking unavailable")
+  expect(screen.getByText("Target controls")).toBeTruthy()
+  expect(screen.getByRole("combobox", { name: "Calculator view" }).value).toBe("targets")
+})
+
+test("target saves keep Set Target Points selected after comparisons refresh", async () => {
+  const content = <div>Target controls</div>
+  const view = render(<PointsTracking targetContent={content} refreshKey={0} />)
+  await waitFor(() => expect(screen.getAllByRole("option")).toHaveLength(5))
+  view.rerender(<PointsTracking targetContent={content} refreshKey={1} />)
+  await waitFor(() => expect(loadPointsTracking).toHaveBeenCalledTimes(2))
+  await waitFor(() => expect(screen.getByRole("combobox", { name: "Calculator view" }).disabled).toBe(false))
+  expect(screen.getByText("Target controls")).toBeTruthy()
+  expect(screen.getByRole("combobox", { name: "Calculator view" }).value).toBe("targets")
+})

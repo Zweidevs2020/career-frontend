@@ -82,12 +82,8 @@ const CounselorCao = () => {
 
   const totalSum = totalPoints;
 
-  return (
-    <div className="p-6">
-      <StudentInformation />
-      <h1 className="text-2xl font-bold mb-4">My CAO Calculator</h1>
-
-      <div className="gap-6">
+  const targetContent = (
+    <div className="gap-6">
         {/* Table Container */}
         <div className="w-full">
           {loading ? (
@@ -135,7 +131,14 @@ const CounselorCao = () => {
           ""
         )}
       </div>
-      <PointsTracking key={id} studentId={id} />
+  );
+
+  return (
+    <div className="p-6">
+      <StudentInformation />
+      <h1 className="text-2xl font-bold mb-4">My CAO Calculator</h1>
+
+      <PointsTracking key={id} studentId={id} targetContent={targetContent} targetBusy={loading} />
     </div>
   );
 };
